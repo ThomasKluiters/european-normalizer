@@ -1,9 +1,11 @@
 [build-system]
-requires = ["setuptools>=64.0"]
+# setuptools>=81 dropped the bundled pkg_resources, which this package's
+# setup.py imports at build time. Cap it so the build env keeps pkg_resources.
+requires = ["setuptools>=64.0,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name="whisper_normalizer"
+name="european_normalizer"
 requires-python=">=3.9"
 dynamic = [ "keywords", "description", "version", "dependencies", "optional-dependencies", "readme", "license", "authors", "entry-points", "scripts"]
 classifiers = [
@@ -25,8 +27,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://kurianbenoy.github.io/whisper_normalizer/"
-Repository = "https://github.com/kurianbenoy/whisper_normalizer"
+Homepage = "https://github.com/ThomasKluiters/european-normalizer"
+Repository = "https://github.com/ThomasKluiters/european-normalizer"
 
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { file = "settings.ini" }, { file = "setup.py" }]
