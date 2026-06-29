@@ -31,6 +31,7 @@ __all__ = ["SUPPORTED_LANGUAGES", "TEXT2NUM_LANGUAGES", "EuropeanTextNormalizer"
 
 import json
 import re
+import unicodedata
 from importlib.resources import files
 
 from .basic import remove_symbols_and_diacritics
@@ -243,6 +244,18 @@ class EuropeanTextNormalizer:
         # dot above). Strip the dangling combining dot so ``iki`` still
         # matches our dictionaries before diacritic stripping runs.
         s = s.replace("\u0307", "")
+
+        # Drop invisible/format chars before any word matching so a stray
+        # zero-width char can't break a contraction/filler/number match.
+        # Cf = soft hyphen, ZWSP/ZWNJ/ZWJ, BOM, bidi marks -> remove (join);
+        # Cc = control chars (incl. newlines/tabs) -> space, collapsed later.
+        # NBSP (Zs) is handled downstream: NFKD maps it to a normal space.
+        s = "".join(
+            ""
+            if unicodedata.category(c) == "Cf"
+            else " " if unicodedata.category(c) == "Cc" else c
+            for c in s
+        )
 
         s = re.sub(r"[<\[][^>\]]*[>\]]", "", s)
         s = re.sub(r"\(([^)]+?)\)", "", s)
